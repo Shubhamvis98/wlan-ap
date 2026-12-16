@@ -42,3 +42,6 @@ $encoder -c board-2-ap7330-QCN92XX.json -o board-2.bin.ap7330.QCN92XX
 
 $encoder -c board-2-um-325be-IPQ5332.json -o board-2.bin.um-325be.IPQ5332
 $encoder -c board-2-um-325be-QCN92XX.json -o board-2.bin.um-325be.QCN92XX
+
+$encoder -c board-2-fap855-IPQ5332.json -o board-2.bin.fap855.IPQ5332
+$encoder -c board-2-fap855-QCN6432.json -o board-2.bin.fap855.QCN6432

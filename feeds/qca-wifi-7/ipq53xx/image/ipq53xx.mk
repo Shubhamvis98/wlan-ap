@@ -270,3 +270,16 @@ define Device/indio_um-325be
   DEVICE_PACKAGES := ath12k-wifi-indio-um-325be ath12k-firmware-qcn92xx ath12k-firmware-ipq5332
 endef
 TARGET_DEVICES += indio_um-325be
+
+define Device/yuncore_fap855
+  DEVICE_TITLE := Yuncore FAP855
+  DEVICE_DTS := ipq5332-yuncore-fap855
+  DEVICE_DTS_DIR := ../dts
+  DEVICE_DTS_CONFIG := config@mi04.1-c2
+  IMAGES := sysupgrade.tar nand-factory.bin nand-factory.ubi
+  IMAGE/sysupgrade.tar := sysupgrade-tar | append-metadata
+  IMAGE/nand-factory.bin := append-ubi | qsdk-ipq-factory-nand
+  IMAGE/nand-factory.ubi := append-ubi
+  DEVICE_PACKAGES := ath12k-wifi-yuncore-fap855 ath12k-firmware-ipq5332-peb -ath12k-firmware-qcn92xx kmod-usb-storage
+endef
+TARGET_DEVICES += yuncore_fap855

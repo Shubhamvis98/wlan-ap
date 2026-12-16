@@ -85,7 +85,8 @@ ath12k/IPQ5332/hw1.0/caldata.bin)
 	sonicfi,rap750e-s|\
 	sonicfi,rap750w-311a|\
 	sonicfi,rap7110w|\
-	sonicfi,rap7220c)
+	sonicfi,rap7220c|\
+	yuncore,fap855)
 		caldata_extract "0:ART" 0x1000 0xf800
 		;;
 	esac
@@ -127,7 +128,8 @@ ath12k/QCN6432/hw1.0/caldata_1.bin)
 	case "$board" in
 	sonicfi,rap750e-h|\
 	sonicfi,rap750e-s|\
-	sonicfi,rap750w-311a)
+	sonicfi,rap750w-311a|\
+	yuncore,fap855)
 		caldata_extract "0:ART" 0x12800 0x18800
 		;;
 	esac

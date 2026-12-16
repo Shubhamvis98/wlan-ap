@@ -18,7 +18,7 @@ include $(INCLUDE_DIR)/target.mk
 DEFAULT_PACKAGES += \
 	e2fsprogs uboot-envtools kmod-gpio-button-hotplug kmod-button-hotplug \
 	kmod-ata-core kmod-ata-ahci kmod-ata-ahci-platform kmod-usb3 \
-	kmod-usb-phy-ipq807x kmod-usb-dwc3-qcom-internal \
+	kmod-usb-phy-ipq807x kmod-usb-phy-m31 kmod-usb-dwc3-qcom-internal \
 	kmod-qca-nss-ppe kmod-qca-nss-ppe-ds kmod-qca-nss-ppe-vp \
 	kmod-qca-ssdk-qca-nohnat kmod-qca-nss-dp-qca \
 	kmod-qca-nss-ppe-bridge-mgr kmod-qca-nss-ppe-vlan-mgr \

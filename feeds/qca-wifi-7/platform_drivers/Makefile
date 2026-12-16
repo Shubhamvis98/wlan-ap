@@ -436,6 +436,21 @@ endef
 
 $(eval $(call KernelPackage,usb-dwc3-qcom-internal))
 
+define KernelPackage/usb-phy-m31
+  TITLE:=Qualcomm M31 USB HS PHY driver
+  DEPENDS:=@TARGET_ipq53xx
+  KCONFIG:= CONFIG_PHY_QCOM_M31_USB
+  FILES:= $(LINUX_DIR)/drivers/phy/qualcomm/phy-qcom-m31.ko
+  AUTOLOAD:=$(call AutoLoad,82,phy-qcom-m31)
+  $(call AddPlatformDepends/usb)
+endef
+
+define KernelPackage/usb-phy-m31/description
+ M31 high-speed USB PHY used by the IPQ5332 DWC3 controller.
+endef
+
+$(eval $(call KernelPackage,usb-phy-m31))
+
 
 define KernelPackage/diag-char
   TITLE:=CHAR DIAG
