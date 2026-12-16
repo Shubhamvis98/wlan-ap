@@ -1,0 +1,28 @@
+From 9f1ad717e6a1d1686cda0378023449d61b6f1cfe Mon Sep 17 00:00:00 2001
+From: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
+Date: Thu, 17 Dec 2026 12:31:55 +0530
+Subject: [PATCH] revert: fwtool: check for EST support if the cert was issued
+
+Signed-off-by: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
+---
+ package/base-files/files/lib/upgrade/fwtool.sh | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/package/base-files/files/lib/upgrade/fwtool.sh b/package/base-files/files/lib/upgrade/fwtool.sh
+index 8c7ab2cf0b..0bc6e6924e 100644
+--- a/package/base-files/files/lib/upgrade/fwtool.sh
++++ b/package/base-files/files/lib/upgrade/fwtool.sh
+@@ -53,10 +53,6 @@ fwtool_check_image() {
+ 	json_get_var compatmessage compat_message
+ 	[ -n "$imagecompat" ] || imagecompat="1.0"
+ 
+-	if ! est_client fwtool; then
+-		return 1
+-	fi
+-
+ 	# select correct supported list based on compat_version
+ 	# (using this ensures that compatibility check works for devices
+ 	#  not knowing about compat-version)
+-- 
+2.53.0
+

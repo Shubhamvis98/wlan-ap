@@ -2400,7 +2400,7 @@
 				clock-names = "ref";
 				interrupts = <GIC_SPI 64 IRQ_TYPE_LEVEL_HIGH>;
 				phys = <&hs_m31phy_0>, <&ssuniphy_0>;
-				phy-names = "ubs2-phy", "usb3-phy";
+				phy-names = "usb2-phy", "usb3-phy";
 				tx-fifo-resize;
 				snps,is-utmi-l1-suspend;
 				snps,hird-threshold = /bits/ 8 <0x0>;

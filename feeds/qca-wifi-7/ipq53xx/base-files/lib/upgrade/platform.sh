@@ -272,6 +272,7 @@ platform_do_upgrade() {
 	cig,wf189h|\
 	cig,wf189|\
 	asterfusion,AP7330|\
+	yuncore,fap855|\
 	emplus,wap7635)
 		if [ -f /proc/boot_info/bootconfig0/rootfs/upgradepartition ]; then
 			CI_UBIPART="$(cat /proc/boot_info/bootconfig0/rootfs/upgradepartition)"

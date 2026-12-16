@@ -1,0 +1,64 @@
+#!/bin/sh
+#
+# TIP's config_generate skips lan/wan generation because uCentral normally
+# owns the network config. When uCentral is not installed, create the
+# default lan/wan interfaces from /etc/board.json so the ethernet ports work.
+
+[ -e /etc/init.d/ucentral ] && exit 0
+[ -f /etc/board.json ] || exit 0
+uci -q get network.lan >/dev/null && exit 0
+uci -q get network.wan >/dev/null && exit 0
+
+. /usr/share/libubox/jshn.sh
+
+json_init
+json_load "$(cat /etc/board.json)"
+json_select network || exit 0
+
+for role in lan wan; do
+	json_select "$role" 2>/dev/null || continue
+	device=""; ports=""; macaddr=""; protocol=""
+	json_get_vars device macaddr protocol
+	json_get_values ports ports 2>/dev/null
+	json_select ..
+
+	[ -n "$ports" ] || ports="$device"
+	[ -n "$ports" ] || continue
+
+	if [ "$role" = "lan" ]; then
+		uci -q batch >/dev/null <<-EOF
+			add network device
+			set network.@device[-1].name='br-lan'
+			set network.@device[-1].type='bridge'
+		EOF
+		for p in $ports; do
+			uci add_list network.@device[-1].ports="$p"
+		done
+		[ -n "$macaddr" ] && uci set network.@device[-1].macaddr="$macaddr"
+		uci -q batch >/dev/null <<-EOF
+			set network.lan=interface
+			set network.lan.device='br-lan'
+			set network.lan.proto='static'
+			set network.lan.ipaddr='192.168.1.1/24'
+			set network.lan.ip6assign='60'
+		EOF
+	else
+		wdev="${ports%% *}"
+		[ -n "$macaddr" ] && uci -q batch >/dev/null <<-EOF
+			add network device
+			set network.@device[-1].name='$wdev'
+			set network.@device[-1].macaddr='$macaddr'
+		EOF
+		uci -q batch >/dev/null <<-EOF
+			set network.wan=interface
+			set network.wan.device='$wdev'
+			set network.wan.proto='${protocol:-dhcp}'
+			set network.wan6=interface
+			set network.wan6.device='$wdev'
+			set network.wan6.proto='dhcpv6'
+		EOF
+	fi
+done
+
+uci commit network
+exit 0

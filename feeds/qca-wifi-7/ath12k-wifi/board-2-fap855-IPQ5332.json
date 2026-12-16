@@ -1,0 +1,20 @@
+[
+    {
+        "board": [
+            {
+                "names": [
+                    "bus=ahb,qmi-chip-id=0,qmi-board-id=27"
+                ],
+                "data": "fap855-IPQ5332.bin"
+            }
+        ],
+        "regdb": [
+            {
+                "names": [
+                    "bus=ahb,qmi-chip-id=0,qmi-board-id=27"
+                ],
+                "data": "fap855.regdb"
+            }
+        ]
+    }
+]
