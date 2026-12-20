@@ -1,0 +1,134 @@
+From: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
+Subject: [PATCH] renderer: wifi: phy: include single-radio phys on boards
+ with multi-radio phys
+
+lookup_board() returned from inside its loop after the first multi-radio
+wiphy, and lookup_phys() then skipped the nl80211 scan entirely. On a
+board with a single-radio phy next to a multi-radio one (e.g. an AHB
+2.4 GHz ath11k radio plus a dual-band QCN9224) the single-radio phy was
+never reported, so it did not show up in the capabilities and could not
+be configured.
+
+Collect all multi-radio phys from board.json and scan every other phy.
+Also use the wiphy name reported by nl80211 instead of "phy<index>": the
+QCA mac80211 backport names phys by band (phy00, phy01, ...), so the
+rebuilt name never matched the sysfs name.
+
+--- a/renderer/wifi/phy.uc
++++ b/renderer/wifi/phy.uc
+@@ -70,6 +70,9 @@
+ 	return temp;
+ }
+ 
++// phys described per-radio by board.json; all other phys are scanned
++let board_phys = {};
++
+ function lookup_board() {
+ 	let board = fs.readfile('/etc/board.json');
+ 	if (board)
+@@ -83,6 +86,7 @@
+ 	for (let name, phy in board?.wlan) {
+ 		if (!length(phy.info?.radios))
+ 			continue;
++		board_phys[name] = true;
+ 		for (let band, data in phy.info.bands) {
+ 			let radio_index = -1;
+ 			let channels = [];
+@@ -108,7 +112,7 @@
+ 					nl_phys = {};
+ 					for (let p in phy_get() || [])
+ 						if (exists(p, 'wiphy'))
+-							nl_phys['phy' + p.wiphy] = p;
++							nl_phys[p.wiphy_name ?? ('phy' + p.wiphy)] = p;
+ 				}
+ 
+ 				for (let nl_band in nl_phys[name]?.wiphy_bands || [])
+@@ -151,11 +155,10 @@
+ 				entry.dfs_channels = dfs_channels;
+ 			ret[`${phy.path}:${band}`] = entry;
+ 		}
+-		if (!length(ret))
+-			return null;
+-		return ret;
+ 	}
+-	return null;
++	if (!length(ret))
++		return null;
++	return ret;
+ }
+ 
+ // mapping 5G to S1G(HaLow)
+@@ -229,7 +232,7 @@
+ 	for (let phy in phys) {
+ 		if (!exists(phy, 'wiphy'))
+ 			continue;
+-		let phyname = 'phy' + phy.wiphy;
++		let phyname = phy.wiphy_name ?? ('phy' + phy.wiphy);
+ 		let path = paths[phyname];
+ 		if (!path)
+ 			continue;
+@@ -242,7 +245,7 @@
+ 		let p = {};
+ 		p.is_morse_phy = true;
+ 
+-		let temp = get_hwmon('phy' + phy.wiphy);
++		let temp = get_hwmon(phyname);
+ 		if (temp)
+ 			p.temperature = temp / 1000;
+ 
+@@ -289,19 +292,13 @@
+ }
+ 
+ function lookup_phys() {
+-	let ret = lookup_board();
+-	if (ret) {
+-		// board.json declares the PCIe wlan, but the USB HaLow (Morse) dongle
+-		// is not in board.json - scan for it and merge it in.
+-		let morse = scan_morse_phys();
+-		for (let path, phy in morse)
+-			ret[path] = phy;
+-		return ret;
+-	}
++	// board.json describes multi-radio phys per band; every other phy
++	// (single-radio phys, USB HaLow dongles, ...) is scanned below
++	let board_ret = lookup_board();
+ 	lookup_paths();
+ 
+ 	let phys = phy_get();
+-	ret = {};
++	let ret = {};
+ 
+ 	// get 5G to S1G mapping table
+ 	let s1gMapping = map5GToS1G();
+@@ -309,10 +306,12 @@
+ 	for (let phy in phys) {
+ 		if (!exists(phy, 'wiphy'))
+ 			continue;
+-		let phyname = 'phy' + phy.wiphy;
++		let phyname = phy.wiphy_name ?? ('phy' + phy.wiphy);
+ 		let path = paths[phyname];
+ 		if (!path)
+ 			continue;
++		if (board_phys[phyname])
++			continue;
+ 
+ 		// check whether MORSE PHY
+ 		let isMorse = false;
+@@ -326,7 +325,7 @@
+ 
+ 		p.is_morse_phy = isMorse;  // save result in is_morse_phy
+ 
+-		let temp = get_hwmon('phy' + phy.wiphy);
++		let temp = get_hwmon(phyname);
+ 		if (temp)
+ 			p.temperature = temp / 1000;
+ 
+@@ -431,6 +430,8 @@
+ 			delete p.dfs_channels;
+ 		ret[path] = p;
+ 	}
++	for (let path, phy in board_ret)
++		ret[path] = phy;
+ 	for (let path in ret) {
+ 		system("logger 'phy: PHY path:" + path + ", bands:" + join(',', ret[path].band) + "'");
+ 	}
