@@ -1,0 +1,1 @@
+../../ipq53xx/patches-6.6/0401-arm64-disable-KASAN-for-vmalloc-region.patch

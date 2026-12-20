@@ -1,0 +1,21 @@
+From: OpenWiFi yuncore,be880 port
+Subject: [PATCH] net: mdio-ipq4019: assert CMN PLL reset at the right offset
+
+The CMN PLL reset sequence reads CMN_PLL_POWER_ON_AND_RESET (0x780) but
+writes the "assert reset" value to offset 0 of the cmn_blk region, which
+is left over from when cmn_blk pointed directly at the reset register.
+On ipq9574 (cmn_blk = 0x9b000) this writes to CMN register 0 instead and
+the PLL is never actually put into reset.
+
+---
+--- a/drivers/net/mdio/mdio-ipq4019.c	2026-12-20 20:20:57.194151957 +0530
++++ b/drivers/net/mdio/mdio-ipq4019.c	2026-12-20 20:20:57.207460496 +0530
+@@ -831,7 +831,7 @@
+ 		/* Do the cmn clock reset */
+ 		reg_val = readl(priv->membase[1] + CMN_PLL_POWER_ON_AND_RESET);
+ 		reg_val &= ~CMN_ANA_EN_SW_RSTN;
+-		writel(reg_val, priv->membase[1]);
++		writel(reg_val, priv->membase[1] + CMN_PLL_POWER_ON_AND_RESET);
+ 		msleep(1);
+ 
+ 		reg_val |= CMN_ANA_EN_SW_RSTN;

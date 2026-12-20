@@ -28,6 +28,7 @@ define Device/prpl_freedom
 	DEVICE_VENDOR := Prpl
 	DEVICE_MODEL := Freedom
 	DEVICE_DTS := ipq9574-freedom
+	DEVICE_DTS_DIR := ../dts
 	DEVICE_DTS_CONFIG := config@al02-c4
 	SOC := ipq9574
 	DEVICE_PACKAGES += ath12k-firmware-qcn92xx ath12k-wifi-qcom-qcn92xx kmod-ath12k \

@@ -1,6 +1,9 @@
 include $(TOPDIR)/rules.mk
 include $(INCLUDE_DIR)/image.mk
 
+# Board DTS files in ../dts include the SoC dtsi from the kernel tree
+DTS_CPPFLAGS += -I$(DTS_DIR)/qcom
+
 define Device/Default
 	PROFILES := Default
 	KERNEL_LOADADDR := 0x41000000

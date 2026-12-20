@@ -1,0 +1,21 @@
+From: OpenWiFi <noreply@telecominfraproject.com>
+Subject: [PATCH] ipq95xx: use kernel 6.6.88
+
+ipq95xx moves from the QSDK 6.1 kernel to the QSDK 6.6 kernel shared with
+ipq53xx, so the shared QSDK drivers (SSDK, nss-phy, nss-dp, PPE, ath12k)
+build for it again.
+
+---
+diff --git a/include/kernel-6.6 b/include/kernel-6.6
+index bf7c167acf..93a64e25e4 100644
+--- a/include/kernel-6.6
++++ b/include/kernel-6.6
+@@ -7,3 +7,8 @@ ifeq ($(CONFIG_TARGET_ipq54xx),y)
+ LINUX_VERSION-6.6 = .88
+ LINUX_KERNEL_HASH-6.6.88 = 19df89b63ef7e950de7297dabfac0569183bf87636f4c300a25336c7da490650
+ endif
++
++ifeq ($(CONFIG_TARGET_ipq95xx),y)
++LINUX_VERSION-6.6 = .88
++LINUX_KERNEL_HASH-6.6.88 = 19df89b63ef7e950de7297dabfac0569183bf87636f4c300a25336c7da490650
++endif
