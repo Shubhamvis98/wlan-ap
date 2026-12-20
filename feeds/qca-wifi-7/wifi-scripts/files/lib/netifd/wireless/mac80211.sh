@@ -1389,6 +1389,9 @@ find_phy() {
 			_dev_path=$(readlink -f "/sys/class/ieee80211/$phy/device" 2>/dev/null)
 			_dev_path="${_dev_path#/sys/devices/}"
 			[ "$_dev_path" = "$path" ] && return 0
+			# wifi-detect drops the "platform/" prefix for PCI radios behind a
+			# platform host bridge (e.g. soc@0/20000000.pci/...)
+			[ "${_dev_path#platform/}" = "$path" ] && return 0
 		done
 	}
 	[ -n "$macaddr" ] && {
