@@ -1,0 +1,15 @@
+---
+profile: yuncore_be880
+target: ipq95xx
+subtarget: generic
+description: Build image for the yuncore be880 (IPQ9574 AP-AL02-C6)
+image: bin/targets/ipq95xx/generic/openwrt-ipq95xx-yuncore_be880-squashfs-sysupgrade.tar
+feeds:
+  - name: qca
+    path: ../../feeds/qca-wifi-7
+packages:
+  - ipq95xx
+  - qca-ssdk-shell
+diffconfig: |
+  CONFIG_TARGET_ROOTFS_INITRAMFS=y
+  CONFIG_KERNEL_IPQ_MEM_PROFILE=0

@@ -45,3 +45,7 @@ $encoder -c board-2-um-325be-QCN92XX.json -o board-2.bin.um-325be.QCN92XX
 
 $encoder -c board-2-fap855-IPQ5332.json -o board-2.bin.fap855.IPQ5332
 $encoder -c board-2-fap855-QCN6432.json -o board-2.bin.fap855.QCN6432
+
+$encoder -c board-2-be880-QCN92XX.json -o board-2.bin.be880.QCN92XX
+# IPQ9574 integrated radio is ath11k: encode with ath11k-bdencoder
+${encoder%/ath12k/ath12k-bdencoder}/ath11k/ath11k-bdencoder -c board-2-be880-IPQ9574.json -o board-2.bin.be880.IPQ9574

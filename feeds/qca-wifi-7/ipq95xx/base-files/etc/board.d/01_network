@@ -1,6 +1,8 @@
 #!/bin/sh
 
 . /lib/functions/uci-defaults.sh
+. /lib/functions.sh
+. /lib/functions/system.sh
 
 ipq95xx_setup_interfaces()
 {
@@ -13,12 +15,30 @@ ipq95xx_setup_interfaces()
 	prpl,freedom)
 		ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"
 		;;
+	yuncore,be880)
+		# eth0: port1 QCA8081, eth1: port5 SFP, eth2: port6 AQR113C
+		ucidef_set_interfaces_lan_wan "eth0 eth1" "eth2"
+		;;
+	esac
+}
+
+ipq95xx_setup_macs()
+{
+	local board="$1"
+
+	case "$board" in
+	yuncore,be880)
+		# 0:ART holds eth0/eth1/eth2 MACs at 0x0/0x6/0xc
+		ucidef_set_interface_macaddr "lan" "$(mtd_get_mac_binary 0:ART 0x0)"
+		ucidef_set_interface_macaddr "wan" "$(mtd_get_mac_binary 0:ART 0xc)"
+		;;
 	esac
 }
 
 board_config_update
 board=$(board_name)
 ipq95xx_setup_interfaces $board
+ipq95xx_setup_macs $board
 board_config_flush
 
 exit 0

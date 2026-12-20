@@ -60,6 +60,17 @@ define Package/ath12k-firmware-ipq5424/description
 Standard ath12k firmware for IPQ5424 from QCA
 endef
 
+define Package/ath11k-firmware-ipq9574
+$(Package/ath12k-firmware-default)
+  TITLE:=ath11k firmware for the IPQ9574 integrated radio
+  DEPENDS:=@TARGET_ipq95xx
+endef
+
+define Package/ath11k-firmware-ipq9574/description
+WLAN.HK.2.12-01368-QCAHKSWPL_SILICONZ-1 Q6/M3 firmware for the IPQ9574
+integrated 2.4 GHz radio, taken from the Yuncore vendor firmware.
+endef
+
 define Build/Compile
 
 endef
@@ -120,7 +131,13 @@ define Package/ath12k-firmware-ipq5424/install
 	$(INSTALL_DATA) ./files/IPQ5424/* $(1)/lib/firmware/ath12k/IPQ5424/hw1.0/
 endef
 
+define Package/ath11k-firmware-ipq9574/install
+	$(INSTALL_DIR) $(1)/lib/firmware/IPQ9574/
+	$(INSTALL_DATA) ./files/IPQ9574/* $(1)/lib/firmware/IPQ9574/
+endef
+
 $(eval $(call BuildPackage,ath12k-firmware-qcn92xx))
+$(eval $(call BuildPackage,ath11k-firmware-ipq9574))
 $(eval $(call BuildPackage,ath12k-firmware-ipq5332))
 $(eval $(call BuildPackage,ath12k-firmware-ipq5332-peb))
 $(eval $(call BuildPackage,ath12k-firmware-ipq5332-peb-peb))

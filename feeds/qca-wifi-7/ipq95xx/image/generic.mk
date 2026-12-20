@@ -37,3 +37,23 @@ endef
 TARGET_DEVICES += prpl_freedom
 
 
+
+define Device/yuncore_be880
+	$(call Device/FitImage)
+	DEVICE_VENDOR := Yuncore
+	DEVICE_MODEL := BE880
+	DEVICE_DTS := ipq9574-yuncore-be880
+	DEVICE_DTS_DIR := ../dts
+	DEVICE_DTS_CONFIG := config@al02-c6
+	SOC := ipq9574
+	BLOCKSIZE := 128k
+	PAGESIZE := 2048
+	KERNEL_IN_UBI := 1
+	ROOTFSNAME_IN_UBI := ubi_rootfs
+	IMAGES := sysupgrade.tar nand-factory.ubi
+	IMAGE/sysupgrade.tar := sysupgrade-tar | append-metadata
+	IMAGE/nand-factory.ubi := append-ubi
+	DEVICE_PACKAGES += ath12k-wifi-yuncore-be880 ath11k-firmware-ipq9574 \
+		kmod-usb-storage kmod-bootconfig wpad-openssl ucode-mod-nl80211 ucode-mod-rtnl -procd-ujail
+endef
+TARGET_DEVICES += yuncore_be880
