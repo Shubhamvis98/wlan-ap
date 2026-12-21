@@ -1,4 +1,4 @@
-From 20c831ad5c98fabd1f23e7e8694f09512f639bc8 Mon Sep 17 00:00:00 2001
+From e89dca0bef94c255441f1b805cc997105dcb64bf Mon Sep 17 00:00:00 2001
 From: John Crispin <john@phrozen.org>
 Date: Fri, 13 Jun 2025 12:06:48 +0200
 Subject: [PATCH 040/115] fwtool: check for EST support if the cert was issued
@@ -6,7 +6,13 @@ Subject: [PATCH 040/115] fwtool: check for EST support if the cert was issued
 
 Adds EST certificate validation during firmware upgrade to ensure signed images are only accepted on devices with valid certificates.
 
+The check is done by est_client from cloud_discovery, so only run it
+when est_client is installed. Images built without it can still be
+upgraded.
+
 Signed-off-by: John Crispin <john@phrozen.org>
+Co-developed-by: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
+Signed-off-by: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
 ---
  include/image-commands.mk                      | 3 ++-
  package/base-files/files/lib/upgrade/fwtool.sh | 4 ++++
@@ -27,14 +33,14 @@ index 38e88f288b..7fb31d384a 100644
  
  define Build/append-metadata
 diff --git a/package/base-files/files/lib/upgrade/fwtool.sh b/package/base-files/files/lib/upgrade/fwtool.sh
-index 0bc6e6924e..8c7ab2cf0b 100644
+index 0bc6e6924e..0bfed8aee9 100644
 --- a/package/base-files/files/lib/upgrade/fwtool.sh
 +++ b/package/base-files/files/lib/upgrade/fwtool.sh
 @@ -53,6 +53,10 @@ fwtool_check_image() {
  	json_get_var compatmessage compat_message
  	[ -n "$imagecompat" ] || imagecompat="1.0"
  
-+	if ! est_client fwtool; then
++	if [ -x /usr/bin/est_client ] && ! est_client fwtool; then
 +		return 1
 +	fi
 +
@@ -42,5 +48,5 @@ index 0bc6e6924e..8c7ab2cf0b 100644
  	# (using this ensures that compatibility check works for devices
  	#  not knowing about compat-version)
 -- 
-2.34.1
+2.53.0
 
