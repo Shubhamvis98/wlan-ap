@@ -1,29 +1,38 @@
-From d3e0cdb1890d4f7fd996725f34203417dcab29e0 Mon Sep 17 00:00:00 2001
+From 21ee738e81cd072731d3ed097caaafa359656803 Mon Sep 17 00:00:00 2001
 From: John Crispin <john@phrozen.org>
 Date: Tue, 7 Jan 2025 10:33:15 +0100
 Subject: [PATCH 021/115] base-files: do not generate default interfaces on
  firstboot
 
-Disables automatic network interface generation on firstboot, allowing uCentral to manage all network configuration from the gateway.
+Disables automatic network interface generation on firstboot when
+uCentral is installed, allowing uCentral to manage all network
+configuration from the gateway. Images built without uCentral still
+get the default lan/wan interfaces from board.json.
 
 Signed-off-by: John Crispin <john@phrozen.org>
+Co-developed-by: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
+Signed-off-by: Shubham Vishwakarma <shubhamvis98@fossfrog.in>
 ---
- package/base-files/files/bin/config_generate | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ package/base-files/files/bin/config_generate | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
 
 diff --git a/package/base-files/files/bin/config_generate b/package/base-files/files/bin/config_generate
-index 18fae054d4..d6ef2a02cd 100755
+index 18fae054d4..092494d41d 100755
 --- a/package/base-files/files/bin/config_generate
 +++ b/package/base-files/files/bin/config_generate
-@@ -528,7 +528,7 @@ if [ ! -s /etc/config/network ]; then
+@@ -527,8 +527,11 @@ if [ ! -s /etc/config/network ]; then
+ 		bridge_name=$name
  	}
  
++	# uCentral manages the network configuration; only generate the
++	# default interfaces when it is not installed
  	json_get_keys keys network
 -	for key in $keys; do generate_network $key $bridge_name; done
-+	#for key in $keys; do generate_network $key $bridge_name; done
++	[ -x /usr/sbin/ucentral ] ||
++		for key in $keys; do generate_network $key $bridge_name; done
  
  	json_get_keys keys switch
  	for key in $keys; do generate_switch $key; done
 -- 
-2.34.1
+2.53.0
 
